@@ -547,6 +547,7 @@ async function searchIngredients(query) {
   // Recipe results
   // ------------------------------------------------------------
   function renderResults(matches) {
+    matches = matches.filter(m => m.match_count > 0);
     document.getElementById("results-section").classList.remove("d-none");
 
     const heading = document.getElementById("results-heading");

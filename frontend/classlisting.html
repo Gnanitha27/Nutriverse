@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -156,6 +156,136 @@
 
   document.getElementById("recipe-search").addEventListener("input", applySearch);
 
+  // ---- Preference ranking: priority only, NEVER removes a recipe ----
+  // Allergies stay strict on the server (exclude_allergens_for). Dietary and
+  // cuisine preferences only change the ORDER of the already-safe results:
+  // most preferences matched first, then some, then everything else.
+  const userPrefs = { cuisines: [], diets: [] };
+
+  // Recipes carry no dietary tag in the backend, so a dietary preference is
+  // matched through the recipe's category. Edit this to match the option
+  // names in your dietary-options list.
+
+  function normKey(s) {
+    return String(s).toLowerCase().replace(/[-_\s]+/g, " ").trim();
+  }
+  function prefList(data, keys) {
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === "object") {
+      for (const k of keys) if (Array.isArray(data[k])) return data[k];
+    }
+    return [];
+  }
+  function prefName(p) {
+    if (typeof p === "string") return p;
+    return (p && (p.name || p.cuisine || p.cuisine_name || p.dietary_option || p.option || p.preference || p.label)) || "";
+  }
+
+  async function loadPreferences() {
+    const user = nvGetCurrentUser();
+    if (!user || !user.id) return;
+    const [cuis, diets] = await Promise.allSettled([
+      nvGetCuisinePreferences(user.id),
+      nvGetDietaryPreferences(user.id),
+    ]);
+    if (cuis.status === "fulfilled") {
+      prefList(cuis.value, ["cuisines", "preferences", "cuisine_preferences"]).forEach((p) => {
+        const name = normKey(prefName(p));
+        const id = p && typeof p === "object" && p.cuisine_id != null ? String(p.cuisine_id) : null;
+        if (name || id) userPrefs.cuisines.push({ name, id });
+      });
+    }
+    if (diets.status === "fulfilled") {
+  prefList(
+    diets.value,
+    ["preferences", "dietary_preferences", "dietary"]
+  ).forEach((p) => {
+    const name = normKey(prefName(p));
+    const id =
+      p &&
+      typeof p === "object" &&
+      p.dietary_preference_id != null
+        ? String(p.dietary_preference_id)
+        : p &&
+          typeof p === "object" &&
+          p.id != null
+        ? String(p.id)
+        : null;
+
+    if (name || id) {
+      userPrefs.diets.push({
+        name,
+        id,
+      });
+    }
+  });
+}
+  }
+
+  function preferenceScore(c) {
+  let score = 0;
+
+  // -------------------------------------------------------------
+  // Cuisine preference
+  // -------------------------------------------------------------
+  const cuisineNames = new Set(
+    (c.cuisine_names ? c.cuisine_names.split("|") : [])
+      .map(normKey)
+  );
+
+  const cuisineIds = new Set(
+    c.cuisine_ids
+      ? c.cuisine_ids.split("|")
+      : []
+  );
+
+  userPrefs.cuisines.forEach((p) => {
+    if (
+      (p.name && cuisineNames.has(p.name)) ||
+      (p.id && cuisineIds.has(p.id))
+    ) {
+      score++;
+    }
+  });
+
+  // -------------------------------------------------------------
+  // Dietary preference
+  // Uses the actual class_dietary_preferences data
+  // returned by the backend.
+  // -------------------------------------------------------------
+  const dietaryNames = new Set(
+    (c.dietary_names ? c.dietary_names.split("|") : [])
+      .map(normKey)
+  );
+
+  const dietaryIds = new Set(
+    c.dietary_ids
+      ? c.dietary_ids.split("|")
+      : []
+  );
+
+  userPrefs.diets.forEach((p) => {
+    const name = normKey(p.name || "");
+    const id = p.id ? String(p.id) : null;
+
+    if (
+      (name && dietaryNames.has(name)) ||
+      (id && dietaryIds.has(id))
+    ) {
+      score++;
+    }
+  });
+
+  return score;
+}
+  function rankByPreferences(classes) {
+    if (userPrefs.cuisines.length === 0 && userPrefs.diets.length === 0) return classes;
+    return classes
+      .map((c, i) => ({ c, i, s: preferenceScore(c) }))
+      .sort((a, b) => b.s - a.s || a.i - b.i)
+      .map((x) => x.c);
+  }
+
   async function loadClasses() {
   try {
     document.getElementById("error-banner").classList.add("d-none");
@@ -174,7 +304,7 @@
 
     const classes = await nvGetClasses(filters);
 
-    allClasses = classes;
+    allClasses = rankByPreferences(classes);
     applySearch();
 
   } catch (err) {
@@ -194,7 +324,7 @@
 
   nvRenderNavbar("classes");
   buildFilterUI();
-  loadClasses();
+  loadPreferences().then(loadClasses);
 </script>
 </body>
 </html>

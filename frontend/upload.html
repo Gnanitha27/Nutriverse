@@ -27,7 +27,7 @@
       <h5 class="nv-heading">The basics</h5>
       <div class="mb-3">
         <label class="form-label">Title</label>
-        <input type="text" class="form-control" id="f-title" required>
+        <input type="text" class="form-control" id="f-title" required placeholder="Name of the Dish">
       </div>
       <div class="row g-3">
         <div class="col-md-6">
@@ -49,19 +49,19 @@
         </div>
         <div class="col-md-6">
           <label class="form-label">Skill level</label>
-          <select class="form-select" id="f-skill_level"></select>
+          <select class="form-select" id="f-skill_level" placeholder="Optional"></select>
         </div>
         <div class="col-md-6">
           <label class="form-label">Servings</label>
-          <input type="number" min="1" class="form-control" id="f-servings">
+          <input type="number" min="1" class="form-control" id="f-servings" placeholder="Optional">
         </div>
         <div class="col-md-6">
-          <label class="form-label">Prep time (minutes)</label>
-          <input type="number" min="0" class="form-control" id="f-prep_time_minutes">
+          <label class="form-label">Prep time (minutes) </label>
+          <input type="number" min="0" class="form-control" id="f-prep_time_minutes" placeholder="Optional">
         </div>
         <div class="col-md-6">
-          <label class="form-label">Cook time (minutes)</label>
-          <input type="number" min="0" class="form-control" id="f-cook_time_minutes">
+          <label class="form-label">Cook time (minutes)(approximately)</label>
+          <input type="number" min="0" class="form-control" id="f-cook_time_minutes" placeholder="Optional">
         </div>
       </div>
     </div>
@@ -97,11 +97,11 @@
       <h5 class="nv-heading">Tagging</h5>
       <div class="row g-3">
         <div class="col-md-4">
-          <label class="form-label">Moods</label>
+          <label class="form-label">Moods (Optional)</label>
           <input type="text" class="form-control" id="f-moods" placeholder="comfort, celebration">
         </div>
         <div class="col-md-4">
-          <label class="form-label">Cuisines</label>
+          <label class="form-label">Cuisines (Optional)</label>
           <input type="text" class="form-control" id="f-cuisines" placeholder="South Indian, Thai">
         </div>
         <div class="col-md-4">
@@ -186,8 +186,8 @@
       skill_level: document.getElementById("f-skill_level").value,
       source_type: sourceType,
       servings: document.getElementById("f-servings").value,
-      prep_time_minutes: document.getElementById("f-prep_time_minutes").value,
-      cook_time_minutes: document.getElementById("f-cook_time_minutes").value,
+      prep_time_minutes: document.getElementById("f-prep_time_minutes").value || null,
+      cook_time_minutes: document.getElementById("f-cook_time_minutes").value || null,
       ingredients: nvCleanCsv(document.getElementById("f-ingredients").value),
       moods: nvCleanCsv(document.getElementById("f-moods").value),
       cuisines: nvCleanCsv(document.getElementById("f-cuisines").value),

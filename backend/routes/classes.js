@@ -1,4 +1,4 @@
- /**
+/**
  * routes/classes.js
  * Owner: Divya (Member 2)
  *
@@ -208,7 +208,26 @@ router.get('/classes', async (req, res) => {
                 c.servings,
                 c.uploader_id,
                 c.status,
-                c.created_at
+                c.created_at,
+                (SELECT GROUP_CONCAT(cu_p.name SEPARATOR '|')
+                   FROM class_cuisines cc_p JOIN cuisines cu_p ON cu_p.id = cc_p.cuisine_id
+                  WHERE cc_p.class_id = c.id) AS cuisine_names,
+                (SELECT GROUP_CONCAT(cu_p.id SEPARATOR '|')
+                   FROM class_cuisines cc_p JOIN cuisines cu_p ON cu_p.id = cc_p.cuisine_id
+                  WHERE cc_p.class_id = c.id) AS cuisine_ids,
+                (SELECT GROUP_CONCAT(cat_p.category SEPARATOR '|')
+   FROM class_categories cat_p
+  WHERE cat_p.class_id = c.id) AS extra_categories,
+(SELECT GROUP_CONCAT(dp_p.name SEPARATOR '|')
+   FROM class_dietary_preferences cdp_p
+   JOIN dietary_preferences dp_p
+     ON dp_p.id = cdp_p.dietary_preference_id
+  WHERE cdp_p.class_id = c.id) AS dietary_names,
+(SELECT GROUP_CONCAT(dp_p.id SEPARATOR '|')
+   FROM class_dietary_preferences cdp_p
+   JOIN dietary_preferences dp_p
+     ON dp_p.id = cdp_p.dietary_preference_id
+  WHERE cdp_p.class_id = c.id) AS dietary_ids
             FROM classes c
         `;
 
@@ -1196,13 +1215,11 @@ router.post(
         } = req.body;
 
         const prepTimeMinutes =
-            req.body.prep_time_minutes
-                ? parseInt(
-                      req.body
-                          .prep_time_minutes,
-                      10
-                  )
-                : null;
+            req.body.cook_time_minutes !== undefined &&
+    req.body.cook_time_minutes !== null &&
+    String(req.body.cook_time_minutes).trim() !== ''
+        ? Number.parseInt(req.body.cook_time_minutes, 10)
+        : null;
 
         const cookTimeMinutes =
             req.body.cook_time_minutes
@@ -1214,13 +1231,11 @@ router.post(
                 : null;
 
         const servings =
-            req.body.servings
-                ? parseInt(
-                      req.body.servings,
-                      10
-                  )
-                : null;
-
+             req.body.servings !== undefined &&
+    req.body.servings !== null &&
+    String(req.body.servings).trim() !== ''
+        ? Number.parseInt(req.body.servings, 10)
+        : null;
         const uploaderId =
             parseInt(
                 req.body.uploader_id,

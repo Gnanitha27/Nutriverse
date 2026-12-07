@@ -45,9 +45,7 @@
        a cute category-based placeholder graphic (see ingredient-icons.js
        nvCardArtHtml()) instead of a real photo.
 */
-
 const API_BASE = "https://nutriverse-backend-iyo3.onrender.com/api";
-
 const NV_ENUMS = {
   category: [
     { value: "gut_health", label: "Gut Health" },
