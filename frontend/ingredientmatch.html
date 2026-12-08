@@ -615,7 +615,8 @@ async function searchIngredients(query) {
     btn.innerHTML = `<span>Searching&hellip;</span>`;
 
     const body = {
-      ingredients: allSelectedNames()
+      ingredients: allSelectedNames(),
+      user_id: user.id
     };
 
     const mealTime =

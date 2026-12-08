@@ -553,6 +553,8 @@ router.post(
 
         const category =
             req.body.category || null;
+        const userId =
+            parseInt(req.body.user_id, 10) || null;
 
         if (
             ingredientNames.length === 0
@@ -661,6 +663,21 @@ router.post(
                     category,
                     category
                 );
+            }
+                        // Exclude classes containing the user's selected allergens
+            if (userId) {
+                sql += `
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM class_allergens ca
+                        JOIN user_allergies ua
+                            ON ua.allergen_id = ca.allergen_id
+                        WHERE ca.class_id = c.id
+                          AND ua.user_id = ?
+                    )
+                `;
+
+                params.push(userId);
             }
 
             sql += `

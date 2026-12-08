@@ -111,22 +111,30 @@
       });
     }
 
-    async function loadFeed() {
-      try {
-        const filters = { status: "approved" };
-        if (mealTime) filters.meal_time = mealTime;
-        // Cap the home feed to a handful of cards; full browsing happens
-        // on classlisting.html. GET /api/classes has no limit/paging param
-        // yet, so we just slice client-side.
+    
+async function loadFeed() {
+    try {
+        const filters = {
+            status: "approved",
+            exclude_allergens_for: user.id
+        };
+
+        if (mealTime) {
+            filters.meal_time = mealTime;
+        }
+
+        // Cap the home feed to a handful of cards.
         const classes = await nvGetClasses(filters);
         renderFeed(classes.slice(0, 9));
-      } catch (err) {
+
+    } catch (err) {
         const banner = document.getElementById("error-banner");
         banner.textContent = `Couldn't load classes: ${err.message}. Is the server running on ${API_BASE}?`;
         banner.classList.remove("d-none");
         renderFeed([]);
-      }
     }
+}
+
 
     // ---- Tip of the day, as a tap-to-flip flashcard. Click flips it
     // over to read the tip, click again to flip back.
@@ -186,7 +194,9 @@
           </div>`;
 
         const names = result.ingredients.map((i) => i.name);
-        const matches = await nvMatchIngredients(names);
+        const matches = await nvMatchIngredients(names, {
+    user_id: user.id
+});
         const top = matches.slice(0, 5);
         document.getElementById("seasonal-recipes").innerHTML = top.length === 0
           ? `<p class="text-muted small mb-0">No recipes tagged with these yet.</p>`
