@@ -1214,28 +1214,26 @@ router.post(
                 ingredientQuantitiesRaw = '',
         } = req.body;
 
-        const prepTimeMinutes =
-            req.body.cook_time_minutes !== undefined &&
-    req.body.cook_time_minutes !== null &&
-    String(req.body.cook_time_minutes).trim() !== ''
-        ? Number.parseInt(req.body.cook_time_minutes, 10)
-        : null;
+               const prepTimeMinutes =
+            req.body.prep_time_minutes === undefined ||
+            req.body.prep_time_minutes === null ||
+            String(req.body.prep_time_minutes).trim() === ''
+                ? null
+                : Number.parseInt(req.body.prep_time_minutes, 10);
 
         const cookTimeMinutes =
-            req.body.cook_time_minutes
-                ? parseInt(
-                      req.body
-                          .cook_time_minutes,
-                      10
-                  )
-                : null;
+            req.body.cook_time_minutes === undefined ||
+            req.body.cook_time_minutes === null ||
+            String(req.body.cook_time_minutes).trim() === ''
+                ? null
+                : Number.parseInt(req.body.cook_time_minutes, 10);
 
         const servings =
-             req.body.servings !== undefined &&
-    req.body.servings !== null &&
-    String(req.body.servings).trim() !== ''
-        ? Number.parseInt(req.body.servings, 10)
-        : null;
+            req.body.servings === undefined ||
+            req.body.servings === null ||
+            String(req.body.servings).trim() === ''
+                ? null
+                : Number.parseInt(req.body.servings, 10);
         const uploaderId =
             parseInt(
                 req.body.uploader_id,

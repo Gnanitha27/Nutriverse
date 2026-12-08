@@ -185,7 +185,7 @@
       taste: document.getElementById("f-taste").value,
       skill_level: document.getElementById("f-skill_level").value,
       source_type: sourceType,
-      servings: document.getElementById("f-servings").value,
+      servings: document.getElementById("f-servings").value || null,
       prep_time_minutes: document.getElementById("f-prep_time_minutes").value || null,
       cook_time_minutes: document.getElementById("f-cook_time_minutes").value || null,
       ingredients: nvCleanCsv(document.getElementById("f-ingredients").value),
