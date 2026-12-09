@@ -34,7 +34,7 @@
     </div>
   </div>
 
-  <a href="index.html" class="d-inline-block mt-4 text-muted small">Skip for now</a>
+  <a href="index.html" id="skip-mealtime" class="d-inline-block mt-4 text-muted small">Skip for now</a>
 </div>
 
 <style>
@@ -73,6 +73,9 @@
   function nvSetMealTime(value) {
     sessionStorage.setItem("nv_meal_time", value);
   }
+    document.getElementById("skip-mealtime").addEventListener("click", () => {
+    sessionStorage.removeItem("nv_meal_time");
+  });
 
   document.querySelectorAll(".nv-meal-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
