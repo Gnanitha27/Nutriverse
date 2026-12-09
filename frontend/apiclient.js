@@ -44,7 +44,8 @@
        image_url column + returns it — until then, cards fall back to
        a cute category-based placeholder graphic (see ingredient-icons.js
        nvCardArtHtml()) instead of a real photo.
-*/const API_BASE = "https://nutriverse-backend-personal.onrender.com/api";
+*/
+const API_BASE = "https://nutriverse-backend-personal.onrender.com/api";
 
 const NV_ENUMS = {
   category: [

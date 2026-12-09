@@ -190,6 +190,7 @@ router.get('/classes', async (req, res) => {
                 req.query.exclude_allergens_for,
                 10
             ) || null;
+            const personalizeFor = parseInt(req.query.user_id, 10) || null;
 
         let sql = `
             SELECT DISTINCT
@@ -348,9 +349,65 @@ router.get('/classes', async (req, res) => {
             );
         }
 
-        sql += `
-            ORDER BY c.created_at DESC
-        `;
+        if (personalizeFor) {
+    sql += `
+        ORDER BY
+        CASE
+            WHEN
+                EXISTS (
+                    SELECT 1
+                    FROM user_dietary_preferences udp
+                    JOIN class_dietary_preferences cdp
+                        ON cdp.dietary_preference_id = udp.preference_id
+                    WHERE udp.user_id = ?
+                      AND cdp.class_id = c.id
+                )
+                AND EXISTS (
+                    SELECT 1
+                    FROM user_cuisine_preferences ucp
+                    JOIN class_cuisines cc
+                        ON cc.cuisine_id = ucp.cuisine_id
+                    WHERE ucp.user_id = ?
+                      AND cc.class_id = c.id
+                )
+            THEN 0
+
+            WHEN EXISTS (
+                SELECT 1
+                FROM user_dietary_preferences udp
+                JOIN class_dietary_preferences cdp
+                    ON cdp.dietary_preference_id = udp.preference_id
+                WHERE udp.user_id = ?
+                  AND cdp.class_id = c.id
+            )
+            THEN 1
+
+            WHEN EXISTS (
+                SELECT 1
+                FROM user_cuisine_preferences ucp
+                JOIN class_cuisines cc
+                    ON cc.cuisine_id = ucp.cuisine_id
+                WHERE ucp.user_id = ?
+                  AND cc.class_id = c.id
+            )
+            THEN 2
+
+            ELSE 3
+        END,
+        c.created_at DESC
+    `;
+
+    params.push(
+        personalizeFor,
+        personalizeFor,
+        personalizeFor,
+        personalizeFor
+    );
+} else {
+    sql += `
+        ORDER BY c.created_at DESC
+    `;
+}
 
         const [rows] =
             await pool.query(

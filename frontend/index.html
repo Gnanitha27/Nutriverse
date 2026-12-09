@@ -116,7 +116,8 @@ async function loadFeed() {
     try {
         const filters = {
             status: "approved",
-            exclude_allergens_for: user.id
+            exclude_allergens_for: user.id,
+            user_id: user.id
         };
 
         if (mealTime) {
