@@ -71,6 +71,14 @@
 <script>
   nvRenderNavbar();
   const banner = document.getElementById("banner");
+  function showBanner(message, type) {
+  banner.textContent = message;
+  banner.className = `alert alert-${type}`;
+}
+
+function hideBanner() {
+  banner.className = "alert d-none";
+}
 
   // Your existing code continues here...
 
