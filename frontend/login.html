@@ -29,9 +29,12 @@
         <input type="email" class="form-control" id="login-email" required>
       </div>
       <div class="mb-3">
-        <label class="form-label fw-semibold">Password</label>
-        <input type="password" class="form-control" id="login-password" required>
-      </div>
+  <label class="form-label fw-semibold">Password</label>
+  <div class="input-group">
+    <input type="password" class="form-control" id="login-password" required>
+    <button type="button" class="btn btn-outline-secondary" id="toggle-login-password">👁️</button>
+  </div>
+</div>
       <button type="submit" class="btn btn-nv-primary w-100">Log In</button>
     </form>
 
@@ -46,10 +49,13 @@
         <input type="email" class="form-control" id="signup-email" required>
       </div>
       <div class="mb-3">
-        <label class="form-label fw-semibold">Password</label>
-        <input type="password" class="form-control" id="signup-password" minlength="6" required>
-        <div class="form-text">At least 6 characters.</div>
-      </div>
+  <label class="form-label fw-semibold">Password</label>
+  <div class="input-group">
+    <input type="password" class="form-control" id="signup-password" minlength="6" required>
+    <button type="button" class="btn btn-outline-secondary" id="toggle-signup-password">👁️</button>
+  </div>
+  <div class="form-text">At least 6 characters.</div>
+</div>
       <button type="submit" class="btn btn-nv-primary w-100">Create Account</button>
     </form>
   </div>
@@ -65,29 +71,41 @@
 <script>
   nvRenderNavbar();
   const banner = document.getElementById("banner");
-  function showBanner(message, type) {
-    banner.textContent = message;
-    banner.className = `alert alert-${type}`;
-  }
-  function hideBanner() {
-    banner.className = "alert d-none";
-  }
 
-  // If already logged in, no reason to be here.
-  if (nvGetCurrentUser()) {
-    window.location.href = "index.html";
-  }
+  // Your existing code continues here...
 
-  // --- Tab switching ---
-  document.querySelectorAll("#authTabs button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("#authTabs button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".nv-auth-pane").forEach((p) => p.classList.add("d-none"));
-      document.getElementById(`${btn.dataset.tab}-form`).classList.remove("d-none");
-      hideBanner();
+  // --- Show / Hide Password ---
+  function togglePassword(inputId, buttonId) {
+    const passwordInput = document.getElementById(inputId);
+    const toggleButton = document.getElementById(buttonId);
+
+    toggleButton.addEventListener("click", () => {
+      if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        toggleButton.textContent = "🙈";
+      } else {
+        passwordInput.type = "password";
+        toggleButton.textContent = "👁️";
+      }
     });
+  }
+
+  togglePassword("login-password", "toggle-login-password");
+  togglePassword("signup-password", "toggle-signup-password");
+  // --- Tab switching ---
+document.querySelectorAll("#authTabs button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#authTabs button").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.querySelectorAll(".nv-auth-pane").forEach((p) => p.classList.add("d-none"));
+
+    document.getElementById(`${btn.dataset.tab}-form`).classList.remove("d-none");
+
+    hideBanner();
   });
+});
+
 
   // --- Login ---
   // IMPORTANT: auth.js's /api/login does NOT follow the {success, message,
