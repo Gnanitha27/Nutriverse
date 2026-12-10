@@ -66,7 +66,9 @@
       col.className = "col-md-6 col-lg-4";
       const badgeClass = { pending: "nv-badge-pending", approved: "nv-badge-approved", rejected: "nv-badge-rejected" }[currentStatus];
       col.innerHTML = `
-        <div class="nv-card h-100 d-flex flex-column">
+       <div class="nv-card h-100 d-flex flex-column"
+     ${currentStatus === "approved" ? `data-open-class="${c.id}" style="cursor:pointer;"` : ""}>
+
           ${nvCardArtHtml(c)}
           <div class="p-3 d-flex flex-column flex-grow-1">
           <span class="badge ${badgeClass} align-self-start mb-2">${currentStatus}</span>
@@ -85,6 +87,11 @@
     list.querySelectorAll("[data-action]").forEach((btn) => {
       btn.addEventListener("click", () => moderate(btn.dataset.id, btn.dataset.action));
     });
+    list.querySelectorAll("[data-open-class]").forEach((card) => {
+  card.addEventListener("click", () => {
+    window.location.href = `classdetail.html?id=${card.dataset.openClass}`;
+  });
+});
   }
 
   async function moderate(id, action) {
